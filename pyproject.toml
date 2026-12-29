@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eta-promise"
+version = "0.1.0"
+description = "Delivery-time promises that are kept 90% of the time: hand-picked buffers vs quantile models vs conformal prediction (CQR, per segment, adaptive online), scored on coverage and promise length, by segment and through a shifted week."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "piterramon33" }]
+requires-python = ">=3.12"
+keywords = ["conformal-prediction", "quantile-regression", "delivery", "eta", "uncertainty"]
+dependencies = ["numpy>=1.26", "scikit-learn>=1.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+etapromise = "etapromise.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/etapromise"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

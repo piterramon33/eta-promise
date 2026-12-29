@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+dist/
+uv.lock
+.claude/
+out/
+reports_*.log
+profile.json
+eval_run*.log
+shift_run*.log
+publish_run.log
+run*.log
