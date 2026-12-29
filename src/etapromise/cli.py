@@ -2,6 +2,7 @@
 
   etapromise demo                 one simulated world: promises for a few orders, and how often each method is on time
   etapromise evaluate             every method over many seeds (slow), written to reports/
+  etapromise shift                rainy and courier-shortage test weeks (slow), written to reports/
 """
 
 from __future__ import annotations
@@ -47,6 +48,18 @@ def cmd_evaluate(args) -> int:
     return 0
 
 
+def cmd_shift(args) -> int:
+    from . import shift
+
+    out = Path(args.reports)
+    out.mkdir(parents=True, exist_ok=True)
+    results = shift.run(out / "shift_runs.jsonl", list(range(args.seeds)))
+    text = shift.summarize(results)
+    (out / "shift.md").write_text(text + "\n", encoding="utf-8")
+    print(text)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="etapromise", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -57,6 +70,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--seeds", type=int, default=20)
     p.add_argument("--reports", default="reports")
     p.set_defaults(func=cmd_evaluate)
+    p = sub.add_parser("shift", help="rainy and courier-shortage test weeks")
+    p.add_argument("--seeds", type=int, default=10)
+    p.add_argument("--reports", default="reports")
+    p.set_defaults(func=cmd_shift)
     args = parser.parse_args(argv)
     return args.func(args)
 
