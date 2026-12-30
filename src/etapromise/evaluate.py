@@ -43,7 +43,8 @@ def one_seed(seed: int) -> dict:
     for name in MAIN_METHODS:
         p = promises[name]
         row = score(test.minutes, p)
-        row["segments"] = {seg: float(np.mean(test.minutes[m] <= p[m])) for seg, m in test.segments.items()}
+        row["segments"] = {seg: float(np.mean(test.minutes[m] <= p[m])) if m.any() else float("nan")
+                           for seg, m in test.segments.items()}
         row["segment_share"] = {seg: float(m.mean()) for seg, m in test.segments.items()}
         daily = daily_coverage(test, p)
         row["worst_day"] = min(daily)
@@ -117,8 +118,11 @@ def summarize(results: list[dict]) -> str:
               "| segment | share of orders | " + " | ".join(shown) + " |", "|---|---|" + "---|" * len(shown)]
     for seg in segs:
         share = np.mean([r["methods"]["cqr"]["segment_share"][seg] for r in results])
-        cells = [f"{np.mean([100 * r['methods'][m]['segments'][seg] for r in results]):.1f}%" for m in shown]
-        lines.append(f"| {seg} | {100 * share:.1f}% | " + " | ".join(cells) + " |")
+        # a seed whose test weeks hold no order of this segment has no coverage for it: skip that seed
+        cells = [f"{np.nanmean([100 * r['methods'][m]['segments'][seg] for r in results]):.1f}%" for m in shown]
+        present = sum(r["methods"]["cqr"]["segment_share"][seg] > 0 for r in results)
+        note = "" if present == len(results) else f" (in {present} of {len(results)} seeds)"
+        lines.append(f"| {seg}{note} | {100 * share:.1f}% | " + " | ".join(cells) + " |")
 
     cov = np.array([r["methods"]["split_conformal"]["coverage"] for r in results])
     n_cal, n_test = np.mean([r["n_cal"] for r in results]), np.mean([r["n_test"] for r in results])

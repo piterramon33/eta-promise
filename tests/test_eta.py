@@ -76,3 +76,11 @@ def test_adaptive_raises_the_promise_after_late_deliveries():
 
 def test_shift_method_list_is_fixed():
     assert methods.SHIFT_METHODS == ["buffer_10min", "split_conformal", "cqr", "cqr_segment", "aci_cqr"]
+
+
+def test_shift_scenarios_change_only_what_they_claim():
+    from etapromise import shift
+
+    normal, rainy, short = shift.SCENARIOS["normal"], shift.SCENARIOS["rainy"], shift.SCENARIOS["courier_shortage"]
+    assert rainy.rainy_day_share > normal.rainy_day_share and rainy.supply_level == normal.supply_level
+    assert short.supply_level < normal.supply_level and short.rainy_day_share == normal.rainy_day_share
