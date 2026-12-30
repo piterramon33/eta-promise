@@ -72,11 +72,19 @@ promise for ACI varies more (±3.8 minutes).
   shows it, so the promise stays the same while deliveries get slower, and
   on-time drops to about 83%, with worst days near 74%. More calibration data
   would not help, because the calibration weeks had normal staffing.
-- **Adaptive conformal stays at 90%, at a price.** It sees the late orders as
-  they are delivered and raises the promise by about 13 minutes. It is already
-  at 89% over the first three days. That
-  is the honest answer: with fewer couriers, a 90% promise has to be longer. A
-  system that keeps the old promise is quietly breaking it.
+- **Adaptive conformal stays at 90%, but it overpays.** It sees the late
+  orders as they are delivered and raises the promise by about 13 minutes. It
+  is already at 89% over the first three days. With fewer couriers a 90%
+  promise does have to be longer, so a system that keeps the old promise is
+  quietly breaking it. But not 13 minutes longer: the quantile model plus the
+  one constant that would have been on time for exactly 90% of the shortage
+  orders, chosen after seeing them, averages 59.7 minutes. About half of the
+  extra is the real price of the shortage; the other half (7.1 ± 2.9 minutes)
+  is promise the adaptive method adds beyond it. In normal weeks it pays only
+  0.4 minutes more than that floor. This comparison was computed after the
+  freeze ([scripts/hindsight.py](scripts/hindsight.py),
+  [reports/hindsight.md](reports/hindsight.md)), and the floor uses knowledge
+  no real method has.
 
 ### Checks that the evaluation can fail
 

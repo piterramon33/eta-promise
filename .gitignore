@@ -13,3 +13,4 @@ eval_run*.log
 shift_run*.log
 publish_run.log
 run*.log
+run_*.cmd
